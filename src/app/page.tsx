@@ -1,65 +1,170 @@
-import Image from "next/image";
+"use client";
 
+import { useState } from "react";
+
+// ── Types ──────────────────────────────────────────────────
+interface Todo {
+  id: number;
+  text: string;
+  completed: boolean;
+}
+
+// ── Quote ──────────────────────────────────────────────────
+const QUOTE = `"Doing what you love is the cornerstone of having abundance in your life." - Wayne Dyer`;
+
+// ── Main Component ─────────────────────────────────────────
 export default function Home() {
+  const [todos, setTodos] = useState<Todo[]>([
+    { id: 1, text: "Complete the project documentation", completed: true },
+    { id: 2, text: "Review pull requests from teammates", completed: false },
+    { id: 3, text: "Fix login page responsive bug", completed: true },
+    { id: 4, text: "Write unit tests for the API", completed: false },
+    { id: 5, text: "Deploy the app to Vercel", completed: false },
+  ]);
+  const [input, setInput] = useState<string>("");
+
+  const remaining = todos.filter((t) => !t.completed).length;
+
+  // Add new task
+  const handleAdd = () => {
+    const trimmed = input.trim();
+    if (!trimmed) return;
+    setTodos([...todos, { id: Date.now(), text: trimmed, completed: false }]);
+    setInput("");
+  };
+
+  // Enter key to add
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") handleAdd();
+  };
+
+  // Toggle complete
+  const handleToggle = (id: number) => {
+    setTodos(
+      todos.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
+    );
+  };
+
+  // Delete task
+  const handleDelete = (id: number) => {
+    setTodos(todos.filter((t) => t.id !== id));
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
+      <div className="bg-white rounded-3xl shadow-lg w-full max-w-2xl px-10 py-10">
+        {/* Quote */}
+        <p className="text-gray-500 italic text-sm leading-relaxed mb-6">
+          {QUOTE}
+        </p>
+
+        {/* Title */}
+        <h1 className="text-4xl font-bold text-gray-900 mb-8">
+          The To Do List:
+        </h1>
+
+        {/* Input */}
+        <div className="flex items-center gap-3 mb-6">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Add new task"
+            className="flex-1 border-b border-gray-300 pb-2 text-gray-700 placeholder-gray-400 text-base focus:outline-none focus:border-gray-600 bg-transparent"
+          />
+          <button
+            onClick={handleAdd}
+            className="w-12 h-12 bg-gray-900 hover:bg-gray-700 text-white rounded-xl flex items-center justify-center text-2xl font-light transition-colors flex-shrink-0"
+            aria-label="Add task"
+          >
+            +
+          </button>
+        </div>
+
+        {/* Todo List */}
+        <div className="space-y-3 mb-6">
+          {todos.length === 0 && (
+            <p className="text-center text-gray-400 text-sm py-6">
+              No tasks yet. Add one above!
+            </p>
+          )}
+          {todos.map((todo) => (
+            <div
+              key={todo.id}
+              className="flex items-center gap-4 border border-gray-200 rounded-2xl px-4 py-3.5 hover:bg-gray-50 transition-colors"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              {/* Checkbox */}
+              <button
+                onClick={() => handleToggle(todo.id)}
+                className={`w-6 h-6 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
+                  todo.completed
+                    ? "bg-gray-900 border-gray-900"
+                    : "border-gray-300 hover:border-gray-500"
+                }`}
+                aria-label={
+                  todo.completed ? "Mark incomplete" : "Mark complete"
+                }
+              >
+                {todo.completed && (
+                  <svg
+                    className="w-3.5 h-3.5 text-white"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={3}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                )}
+              </button>
+
+              {/* Task Text */}
+              <span
+                className={`flex-1 text-base transition-colors ${
+                  todo.completed
+                    ? "line-through text-gray-400"
+                    : "text-gray-800"
+                }`}
+              >
+                {todo.text}
+              </span>
+
+              {/* Delete */}
+              <button
+                onClick={() => handleDelete(todo.id)}
+                className="text-gray-400 hover:text-gray-700 transition-colors flex-shrink-0"
+                aria-label="Delete task"
+              >
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {/* Remaining count */}
+        {todos.length > 0 && (
+          <p className="text-sm font-bold text-gray-800">
+            Your remaining todos : {remaining}
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        )}
+      </div>
     </div>
   );
 }
